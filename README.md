@@ -36,3 +36,5 @@ node scripts/check.mjs
 本项目的代码与原创材料采用 [AGPL-3.0-only](./LICENSE)。
 
 古代作品原文属于公版。本站使用的原文数据整理自 Clover Yan 的 `gaokao-poetry`，增加了目录分组、版本校订及部分序文，作为独立数据集沿用 CC BY-SA 4.0。 [上游版本](https://github.com/clover-tree/gaokao-poetry/tree/5cef6a07cdb125e6adf7e3cb1ef08012c1f85240) · [CC BY-SA 4.0 许可证](./data/corpus/LICENSE-CC-BY-SA-4.0)
+
+随站点分发的 Wenyan Rare Han 字体取自 LXGW WenKai TC Regular 1.530，以 FontTools 截取 U+2AA58、U+2AB62、U+2B413 并重命名，包含 WOFF2 和 WOFF 格式。字形基于 The LXGW WenKai Project Authors 和 The Klee Project Authors 的作品，沿用 SIL OFL 1.1。 [字体来源](https://github.com/lxgw/LxgwWenkaiTC/tree/dd9464779864a7d3efa7626498b9a39fa880097a) · [字体许可证](./fonts/OFL.txt)

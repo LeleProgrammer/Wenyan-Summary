@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html style.css app.js study.mjs LICENSE _site/
+          cp -r fonts _site/
           cp -r data/corpus data/reading data/knowledge _site/data/
           touch _site/.nojekyll
           printf '%s\n' "$GITHUB_SHA" > _site/revision.txt
@@ -49,7 +50,12 @@ jobs:
             if [ "$revision" = "$GITHUB_SHA" ]; then
               curl -fsSL --max-time 10 "${PAGE_URL%/}/" -o "$RUNNER_TEMP/index.html"
               grep -q '文言研习' "$RUNNER_TEMP/index.html"
-              exit $?
+              for format in woff2 woff; do
+                font="wenyan-rare-han.$format"
+                curl -fsSL --max-time 10 "${PAGE_URL%/}/fonts/$font" -o "$RUNNER_TEMP/$font"
+                cmp "fonts/$font" "$RUNNER_TEMP/$font"
+              done
+              exit 0
             fi
             sleep 6
           done
