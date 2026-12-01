@@ -1,0 +1,57 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check.mjs
+      - uses: actions/configure-pages@v5
+      - name: Stage website
+        run: |
+          mkdir -p _site/data
+          cp index.html style.css app.js study.mjs LICENSE _site/
+          cp -r data/corpus data/reading data/knowledge _site/data/
+          touch _site/.nojekyll
+          printf '%s\n' "$GITHUB_SHA" > _site/revision.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify published revision
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..10}; do
+            revision=$(curl -fsSL --max-time 10 "${PAGE_URL%/}/revision.txt?sha=$GITHUB_SHA") || revision=
+            if [ "$revision" = "$GITHUB_SHA" ]; then
+              curl -fsSL --max-time 10 "${PAGE_URL%/}/" -o "$RUNNER_TEMP/index.html"
+              grep -q '文言研习' "$RUNNER_TEMP/index.html"
+              exit $?
+            fi
+            sleep 6
+          done
+          echo "Published revision did not match $GITHUB_SHA" >&2
+          exit 1
