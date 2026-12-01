@@ -1,11 +1,21 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f3ea">
+  <meta name="theme-color" content="#101524">
   <meta name="description" content="面向新高考全国Ⅰ卷的古诗文阅读与复习工具。">
   <title>文言研习 · 高考古诗文</title>
+  <script>
+    try {
+      if (localStorage.getItem('wenyan-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f2f4fb';
+      }
+    } catch {
+      // Storage may be unavailable. The page starts in dark mode.
+    }
+  </script>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -15,6 +25,7 @@
     <div class="header-inner">
       <a class="brand" href="#/reading"><span class="seal" aria-hidden="true">文</span><span>文言研习</span></a>
       <nav id="nav" aria-label="主要栏目"></nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" hidden></button>
     </div>
   </header>
   <main id="main" tabindex="-1"><p class="initial" role="status">正在载入研习资料…</p></main>

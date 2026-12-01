@@ -6,11 +6,33 @@ import {
 const main = document.querySelector('#main');
 const nav = document.querySelector('#nav');
 const gloss = document.querySelector('#gloss');
+const themeToggle = document.querySelector('#theme-toggle');
+const themeColor = document.querySelector('meta[name="theme-color"]');
 const sections = { ...categories, practice: '复习' };
 const filters = new Map();
 let passages, knowledge, pool;
 let session = null;
 let activeTerm = null;
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const next = theme === 'dark' ? '浅色' : '暗色';
+  themeToggle.textContent = next + '模式';
+  themeToggle.setAttribute('aria-label', '切换到' + next + '模式');
+  themeColor.content = theme === 'dark' ? '#101524' : '#f2f4fb';
+}
+
+applyTheme(document.documentElement.dataset.theme);
+themeToggle.hidden = false;
+themeToggle.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(theme);
+  try {
+    localStorage.setItem('wenyan-theme', theme);
+  } catch {
+    // The switch still applies to the current page.
+  }
+});
 
 function node(tag, properties = {}, ...children) {
   const element = document.createElement(tag);
@@ -306,7 +328,14 @@ function quiz() {
       main.querySelector('.feedback').focus();
     });
   }
-  const content = node('section', { class: 'practice panel' }, status, progress, form);
+  const end = button('终止复习', () => {
+    session = null;
+    render(true);
+    main.querySelector('.practice button[type="submit"]').focus({ preventScroll: true });
+  }, true);
+  end.classList.add('end-practice');
+  const content = node('section', { class: 'practice panel' },
+    node('div', { class: 'quiz-header' }, status, end), progress, form);
   if (result) {
     content.append(node('div', { class: result.correct ? 'feedback' : 'feedback wrong', tabindex: '-1', 'aria-live': 'polite' },
       node('strong', {}, result.correct ? '回答正确' : '回答有误'),
